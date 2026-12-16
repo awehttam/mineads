@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "mineads",
+	"version": "${version}",
+	"name": "MineAds",
+	"description": "Posts messages to chat on a routine interval. The config file is hot-reloaded.",
+	"authors": ["mineads"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.mineads.MineAds"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
