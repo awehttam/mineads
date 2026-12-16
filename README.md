@@ -44,7 +44,23 @@ A server-side Fabric mod that broadcasts messages to chat on a fixed interval. U
 
 ### Colour codes
 
-Use `&` followed by a Minecraft formatting code in `prefix` and `messages`, for example `&a` (green), `&l` (bold) and `&r` (reset).
+Use `&` followed by a Minecraft formatting code in `prefix` and `messages`. Codes are case-insensitive.
+
+| Code | Effect | Code | Effect |
+| --- | --- | --- | --- |
+| `&0` | Black | `&8` | Dark gray |
+| `&1` | Dark blue | `&9` | Blue |
+| `&2` | Dark green | `&a` | Green |
+| `&3` | Dark aqua | `&b` | Aqua |
+| `&4` | Dark red | `&c` | Red |
+| `&5` | Dark purple | `&d` | Light purple |
+| `&6` | Gold | `&e` | Yellow |
+| `&7` | Gray | `&f` | White |
+| `&k` | Obfuscated (scrambled) | `&n` | Underline |
+| `&l` | Bold | `&o` | Italic |
+| `&m` | Strikethrough | `&r` | Reset all colour and formatting |
+
+A colour code only changes the colour. Earlier formats such as bold stay on until you use `&r`.
 
 ### Hot reload
 
