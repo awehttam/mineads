@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -16,15 +17,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class MineAds implements ModInitializer {
 	public static final String MOD_ID = "mineads";
 	private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+	private static final Pattern URL = Pattern.compile("https?://[^\\s]+");
 	/** How often (ticks) the config file is checked for changes. */
 	private static final int CONFIG_CHECK_TICKS = 20;
 
@@ -110,6 +115,46 @@ public class MineAds implements ModInitializer {
 		}
 	}
 
+	/** True if the text buffered so far ends in an unfinished URL, so '&' is part of it (e.g. a query string). */
+	private static boolean inUrl(StringBuilder buf) {
+		int start = 0;
+		for (int i = buf.length() - 1; i >= 0; i--) {
+			if (Character.isWhitespace(buf.charAt(i))) {
+				start = i + 1;
+				break;
+			}
+		}
+		String token = buf.substring(start);
+		return token.startsWith("http://") || token.startsWith("https://");
+	}
+
+	/** Appends text, turning any http(s) URLs into underlined, clickable components. */
+	private static void appendText(MutableComponent result, String text, Style style) {
+		Matcher m = URL.matcher(text);
+		int last = 0;
+		while (m.find()) {
+			String url = m.group();
+			// Don't swallow trailing sentence punctuation.
+			while (url.length() > 1 && ".,;:!?)".indexOf(url.charAt(url.length() - 1)) >= 0) {
+				url = url.substring(0, url.length() - 1);
+			}
+			URI uri;
+			try {
+				uri = URI.create(url);
+			} catch (IllegalArgumentException e) {
+				continue;
+			}
+			if (m.start() > last) {
+				result.append(Component.literal(text.substring(last, m.start())).setStyle(style));
+			}
+			result.append(Component.literal(url).setStyle(style.withClickEvent(new ClickEvent.OpenUrl(uri)).withUnderlined(true)));
+			last = m.start() + url.length();
+		}
+		if (last < text.length()) {
+			result.append(Component.literal(text.substring(last)).setStyle(style));
+		}
+	}
+
 	/** Converts '&' colour/format codes into a styled Component. */
 	static Component parseColors(String text) {
 		MutableComponent result = Component.empty();
@@ -121,7 +166,7 @@ public class MineAds implements ModInitializer {
 				ChatFormatting fmt = ChatFormatting.getByCode(Character.toLowerCase(text.charAt(i + 1)));
 				if (fmt != null) {
 					if (!buf.isEmpty()) {
-						result.append(Component.literal(buf.toString()).setStyle(style));
+						appendText(result, buf.toString(), style);
 						buf.setLength(0);
 					}
 					style = fmt == ChatFormatting.RESET ? Style.EMPTY : style.applyFormat(fmt);
@@ -132,7 +177,7 @@ public class MineAds implements ModInitializer {
 			buf.append(c);
 		}
 		if (!buf.isEmpty()) {
-			result.append(Component.literal(buf.toString()).setStyle(style));
+			appendText(result, buf.toString(), style);
 		}
 		return result;
 	}
