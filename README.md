@@ -1,6 +1,6 @@
 # MineAds
 
-A server-side Fabric mod that broadcasts messages to chat on a fixed interval. Use it for announcements, tips, rules reminders, or ads. The config file is hot-reloaded, so you can edit it without restarting the server.
+A server-side Fabric mod that broadcasts messages to chat on a fixed interval and greets players when they join. Use it for announcements, tips, rules reminders, or ads. The config file is hot-reloaded, so you can edit it without restarting the server.
 
 ## Requirements
 
@@ -29,6 +29,11 @@ A server-side Fabric mod that broadcasts messages to chat on a fixed interval. U
   "messages": [
     "&eWelcome to the server! Be kind and have fun.",
     "&bNeed help? Ask in chat!"
+  ],
+  "welcomeMessage": [
+    "&6&lWelcome to the server!",
+    "&eBe kind and have fun.",
+    "&7Read the rules at &bhttps://example.com/rules"
   ]
 }
 ```
@@ -41,10 +46,27 @@ A server-side Fabric mod that broadcasts messages to chat on a fixed interval. U
 | `requirePlayers` | `true` | Only broadcast when at least one player is online. |
 | `prefix` | `&6[Ad] &r` | Text prepended to every message. |
 | `messages` | two examples | The list of messages to broadcast. |
+| `welcomeMessage` | three example lines | Lines shown to a player when they join. Use `[]` to turn it off. |
+
+### Welcome message
+
+Each string in `welcomeMessage` is one line, sent only to the player who joined. Use `""` for a blank line. The `prefix` is not added, and `enabled` does not affect it.
+
+If your config has no `welcomeMessage` key, the example lines are used. Replace them with your own, or set `[]`.
+
+### Commands
+
+| Command | Description |
+| --- | --- |
+| `/motd` | Shows the welcome message again, only to whoever ran it. Works for all players and the server console. |
+
+### Links
+
+`http://` and `https://` URLs in `messages` and `welcomeMessage` are underlined and clickable. Leave a space between a URL and a following colour code, or the code is treated as part of the URL.
 
 ### Colour codes
 
-Use `&` followed by a Minecraft formatting code in `prefix` and `messages`. Codes are case-insensitive.
+Use `&` followed by a Minecraft formatting code in `prefix`, `messages` and `welcomeMessage`. Codes are case-insensitive.
 
 | Code | Effect | Code | Effect |
 | --- | --- | --- | --- |
@@ -60,7 +82,7 @@ Use `&` followed by a Minecraft formatting code in `prefix` and `messages`. Code
 | `&l` | Bold | `&o` | Italic |
 | `&m` | Strikethrough | `&r` | Reset all colour and formatting |
 
-A colour code only changes the colour. Earlier formats such as bold stay on until you use `&r`.
+A colour code only changes the colour. Earlier formats such as bold stay on until you use `&r`. Each message and welcome line starts with default formatting.
 
 ### Hot reload
 
