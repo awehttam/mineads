@@ -4,17 +4,19 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -50,7 +53,9 @@ public class MineAds implements ModInitializer {
 		loadConfig(true);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> resetTimer());
 		ServerTickEvents.END_SERVER_TICK.register(this::onTick);
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sendWelcome(handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sendWelcome(handler.getPlayer()::sendSystemMessage));
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+			dispatcher.register(Commands.literal("motd").executes(context -> showMotd(context.getSource()))));
 	}
 
 	private void onTick(MinecraftServer server) {
@@ -79,14 +84,24 @@ public class MineAds implements ModInitializer {
 		server.getPlayerList().broadcastSystemMessage(parseColors(text), false);
 	}
 
-	/** Sends the welcome lines to one player. Each line starts with default formatting. */
-	private void sendWelcome(ServerPlayer player) {
+	/** Handles /motd: shows the welcome message to whoever ran it (player or console). */
+	private int showMotd(CommandSourceStack source) {
+		if (config.welcomeMessage == null || config.welcomeMessage.isEmpty()) {
+			source.sendSystemMessage(Component.literal("No welcome message is set."));
+			return 0;
+		}
+		sendWelcome(source::sendSystemMessage);
+		return 1;
+	}
+
+	/** Sends the welcome lines to one recipient. Each line starts with default formatting. */
+	private void sendWelcome(Consumer<Component> recipient) {
 		if (config.welcomeMessage == null) {
 			return;
 		}
 		for (String line : config.welcomeMessage) {
 			if (line != null) {
-				player.sendSystemMessage(parseColors(line));
+				recipient.accept(parseColors(line));
 			}
 		}
 	}
