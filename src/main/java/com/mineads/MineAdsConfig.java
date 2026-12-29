@@ -18,4 +18,10 @@ public final class MineAdsConfig {
 		"&eWelcome to the server! Be kind and have fun.",
 		"&bNeed help? Ask in chat!"
 	);
+	/** Lines sent only to a player when they join. Supports &amp; colour codes and URLs. Empty list = off. */
+	public List<String> welcomeMessage = List.of(
+		"&6&lWelcome to the server!",
+		"&eBe kind and have fun.",
+		"&7Read the rules at &bhttps://example.com/rules"
+	);
 }
